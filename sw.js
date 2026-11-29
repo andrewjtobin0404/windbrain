@@ -26,8 +26,10 @@
    v4.6 (2026-11-10, with the app v4.57; brief-fix29 — SAFARI): a kept script that is not in the wb-app cache any more answers a one-line script
    that tells the page so (wb-nokept), not a 404: the page then fetches the app again and keeps the quick start (a 404 looked like a browser that
    does not give the frame's requests to the worker). VERSION 4.6: a new shell cache (the page changed).
-   v4.8 (2026-11-23, with the app v4.68): nothing changes but VERSION, so the website's new page (its splash band, ruling 20.eg) is cached afresh. */
-var VERSION = '4.8';
+   v4.8 (2026-11-23, with the app v4.68): nothing changes but VERSION, so the website's new page (its splash band, ruling 20.eg) is cached afresh.
+   v4.9 (2026-11-29, W1): nothing changes but VERSION, so the website's new page (the offline line, the checked messages, the security policy, the
+   edges in the app's colours) and its new manifests are cached afresh. */
+var VERSION = '4.9';
 var APPC = 'wb-app';
 var CACHE = 'wb-shell-' + VERSION;
 var SHELL = ['./', 'manifest.webmanifest', 'manifest-owner.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];

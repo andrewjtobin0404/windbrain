@@ -2,11 +2,10 @@
   "id": "/",
   "name": "Wind Brain",
   "short_name": "Wind Brain",
-  "description": "Know before it blows — Maagan, Kinneret.",
+  "description": "Wind forecasts for windsurfers on the Kinneret, the Mediterranean and the Red Sea.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f7c519",
   "theme_color": "#f7c519",
   "icons": [
