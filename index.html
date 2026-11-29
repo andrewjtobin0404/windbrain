@@ -178,18 +178,20 @@
       var t=bgAt(d,w,x,1), b=bgAt(d,w,x,w.innerHeight-1); if(t) R.style.setProperty('--wb-top','rgb('+t.join(',')+')');
       if(b){ R.style.setProperty('--wb-tab','rgb('+b.join(',')+')'); R.setAttribute('data-edge',((0.2126*b[0]+0.7152*b[1]+0.0722*b[2])/255)<0.45?'dark':'light'); } }catch(e){} }
   var edgeT=null; function edgesSoon(){ if(edgeT) return; edgeT=setTimeout(function(){ edgeT=null; edges(); if(!offEl.hidden) offTop(); },150); }
-  /* v4.9 (F-095, the website's part): THE OPEN SECTIONS, KEPT BY THE WEBSITE TOO. Every time a section opens or closes, the website writes its state, read from the section itself, to its own record (wb_fold9 {v:1, m:{page:{section:open}}, t}); before the app starts, that record is given back to the app's section memory (wb_fm68, and wb_fm9 for this tab), so a save the app got wrong (three sections opened at once) cannot close them on the next open; the record also goes to the app in WB_HOST9.fold. */
+  /* v4.9 (F-095, the website's part): THE OPEN SECTIONS, KEPT BY THE WEBSITE TOO. Every time a section opens or closes, the website writes the state of every section on the page as it then stands, read from the sections themselves, to its own record (wb_fold9 {v:1, m:{page:{section:open}}, t}); before the app starts, that record is given back to the app's section memory (wb_fm68, and wb_fm9 for this tab), so a save the app got wrong (three sections opened at once) cannot close them on the next open; the record also goes to the app in WB_HOST9.fold. */
   var FOLDK='wb_fold9';
   function foldRd(){ var o=rd(FOLDK); return (o&&o.v===1&&o.m&&typeof o.m==='object')?o:null; }
-  function foldRec(w,d){ try{ var pid=(typeof w.pageId9==='function')?String(w.pageId9()||''):''; if(!pid) return; var k=(typeof w.foldKey9==='function')?String(w.foldKey9(d)||''):String(d.getAttribute('data-f')||''); if(!k) return;
-      var o=foldRd()||{v:1,m:{}}, m=o.m[pid]; if(!m||typeof m!=='object') m=o.m[pid]={}; if(m[k]===!!d.open) return; m[k]=!!d.open; o.t=Date.now(); try{ localStorage.setItem(FOLDK,JSON.stringify(o)); }catch(eFS){} }catch(e){} }
+  var foldT=null; function foldSoon(w,doc){ if(foldT) clearTimeout(foldT); foldT=setTimeout(function(){ foldT=null; foldRec(w,doc); },120); } /* after the toggles of one moment (three sections opened at once, a redraw) have settled */
+  function foldRec(w,doc){ try{ var pid=(typeof w.pageId9==='function')?String(w.pageId9()||''):''; if(!pid) return; var o=foldRd()||{v:1,m:{}}, m=o.m[pid], ch=false; if(!m||typeof m!=='object') m=o.m[pid]={};
+      doc.querySelectorAll('details').forEach(function(d){ var k=(typeof w.foldKey9==='function')?String(w.foldKey9(d)||''):String(d.getAttribute('data-f')||''); if(k&&m[k]!==!!d.open){ m[k]=!!d.open; ch=true; } }); /* every section on the page as it now stands — the sections themselves, never a count */
+      if(ch){ o.t=Date.now(); try{ localStorage.setItem(FOLDK,JSON.stringify(o)); }catch(eFS){} } }catch(e){} }
   function foldGive(){ try{ var o=foldRd(); if(!o) return; [[localStorage,'wb_fm68',1],[sessionStorage,'wb_fm9',0]].forEach(function(x){ var S=x[0], raw=null, fm=null, ch=false; try{ raw=S.getItem(x[1]); }catch(eG){ return; } try{ fm=JSON.parse(raw||'null'); }catch(eP){ fm=null; }
       if(raw!=null&&!(fm&&fm.v===2&&fm.m&&typeof fm.m==='object')) return; /* a shape this website does not know: left as it is */ if(!fm){ if(!x[2]) return; fm={v:2,m:{}}; }
       Object.keys(o.m).forEach(function(p){ var a=o.m[p]; if(!a||typeof a!=='object') return; var b=fm.m[p]; if(!b||typeof b!=='object') b=fm.m[p]={}; Object.keys(a).forEach(function(k){ if(b[k]!==!!a[k]){ b[k]=!!a[k]; ch=true; } }); });
       if(ch){ try{ S.setItem(x[1],JSON.stringify(fm)); }catch(eW){} } }); }catch(e){} }
   function watchApp(){ /* once per frame, after the app stands: its sections, its theme and its scrolling, watched from this page (the kept page is this site's own frame) */
     try{ var f=document.getElementById('appfrm'); if(!ownFrame(f)) return; var w=f.contentWindow, d=f.contentDocument; if(!d||w.__wb9w) return; w.__wb9w=1;
-      d.addEventListener('toggle',function(ev){ var t=ev&&ev.target; if(t&&t.tagName==='DETAILS') foldRec(w,t); },true);
+      d.addEventListener('toggle',function(ev){ var t=ev&&ev.target; if(t&&t.tagName==='DETAILS') foldSoon(w,d); },true);
       w.addEventListener('scroll',function(){ if(!offEl.hidden) offTop(); },{passive:true});
       if(typeof MutationObserver==='function'){ var mo=new MutationObserver(edgesSoon); mo.observe(d.documentElement,{attributes:true}); if(d.body) mo.observe(d.body,{attributes:true}); }
       setTimeout(edges,1000); }catch(e){} }
