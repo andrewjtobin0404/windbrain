@@ -28,8 +28,10 @@
    does not give the frame's requests to the worker). VERSION 4.6: a new shell cache (the page changed).
    v4.8 (2026-11-23, with the app v4.68): nothing changes but VERSION, so the website's new page (its splash band, ruling 20.eg) is cached afresh.
    v4.9 (2026-11-29, W1): nothing changes but VERSION, so the website's new page (the offline line, the checked messages, the security policy, the
-   edges in the app's colours) and its new manifests are cached afresh. */
-var VERSION = '4.9';
+   edges in the app's colours) and its new manifests are cached afresh.
+   v4.10 (2026-12-03, F-340): nothing changes but VERSION, so the website's new page (a refused address key never arms again; the key out of the
+   address) and the owner's manifest with its start_url are cached afresh. */
+var VERSION = '4.10';
 var APPC = 'wb-app';
 var CACHE = 'wb-shell-' + VERSION;
 var SHELL = ['./', 'manifest.webmanifest', 'manifest-owner.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
