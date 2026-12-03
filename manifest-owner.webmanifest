@@ -3,6 +3,7 @@
   "name": "Wind Brain",
   "short_name": "Wind Brain",
   "description": "Wind forecasts for windsurfers on the Kinneret, the Mediterranean and the Red Sea.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f7c519",
