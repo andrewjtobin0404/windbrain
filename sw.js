@@ -30,8 +30,14 @@
    v4.9 (2026-11-29, W1): nothing changes but VERSION, so the website's new page (the offline line, the checked messages, the security policy, the
    edges in the app's colours) and its new manifests are cached afresh.
    v4.10 (2026-12-03, F-340): nothing changes but VERSION, so the website's new page (a refused address key never arms again; the key out of the
-   address) and the owner's manifest with its start_url are cached afresh. */
-var VERSION = '4.10';
+   address) and the owner's manifest with its start_url are cached afresh.
+   v4.11 (2026-12-03, W2: F-174, F-175, F-250): THE PAGE'S FILES ON THIS SITE. (1) kept/b0.js, the last data the page wrote into wb-app (the copy out of
+   localStorage), is given from that cache; a missing one is an empty script (the page then waits for the fresh data, as a first visit does), never
+   wb-nokept. (2) The page's modules, app/<version>/m/<tag>-<hash>.js (named by their own hash, so a name never changes its content), are given from
+   the wb-mod cache, and fetched once from the network into it; the page keeps only those of the versions it holds. app/now.json and the page files
+   are not touched: the page fetches them itself (the pointer past the HTTP cache). VERSION 4.11: a new shell cache (the page changed). */
+var VERSION = '4.11';
+var MODC = 'wb-mod';
 var APPC = 'wb-app';
 var CACHE = 'wb-shell-' + VERSION;
 var SHELL = ['./', 'manifest.webmanifest', 'manifest-owner.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
@@ -50,6 +56,14 @@ self.addEventListener('fetch', function (e) {
   var rel = u.pathname.slice(scope.pathname.length);
   if (rel === 'kept/probe.js') {                                     /* v4.5: the page asks once whether a srcdoc frame's script reaches this worker */
     e.respondWith(new Response("try{parent.postMessage('wb-swok','*')}catch(e){}", { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }));
+    return;
+  }
+  if (rel === 'kept/b0.js') {                                          /* v4.11 (F-175): the kept copy, from its cache only; none is an empty script */
+    e.respondWith(caches.open(APPC).then(function (c) { return c.match(new URL(rel, self.registration.scope).href); }).then(function (r) { return r || new Response('/* no kept copy */', { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }); }, function () { return new Response('', { headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }); }));
+    return;
+  }
+  if (/^app\/[0-9A-Za-z.]{1,24}\/m\/[a-z0-9_]+-[0-9a-f]{6,40}\.js$/.test(rel) && !u.search) {   /* v4.11 (W2): a page module, kept by its hash */
+    e.respondWith(caches.open(MODC).then(function (c) { return c.match(q.url).then(function (hit) { return hit || fetch(q.url, { credentials: 'same-origin' }).then(function (r) { if (r && r.ok && r.type === 'basic') { var cp = r.clone(); c.put(q.url, cp).catch(function () {}); } return r; }); }); }, function () { return fetch(q); }));
     return;
   }
   if (rel.indexOf('kept/') === 0) {                                     /* v4.5: the kept app's script, from its cache only */
