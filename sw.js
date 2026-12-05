@@ -35,8 +35,9 @@
    localStorage), is given from that cache; a missing one is an empty script (the page then waits for the fresh data, as a first visit does), never
    wb-nokept. (2) The page's modules, app/<version>/m/<tag>-<hash>.js (named by their own hash, so a name never changes its content), are given from
    the wb-mod cache, and fetched once from the network into it; the page keeps only those of the versions it holds. app/now.json and the page files
-   are not touched: the page fetches them itself (the pointer past the HTTP cache). VERSION 4.11: a new shell cache (the page changed). */
-var VERSION = '4.11';
+   are not touched: the page fetches them itself (the pointer past the HTTP cache). VERSION 4.11: a new shell cache (the page changed).
+   v4.12 (2026-12-05): nothing changes but VERSION, so the website's page is cached afresh; app/now.json now names v4.73 and its page file. */
+var VERSION = '4.12';
 var MODC = 'wb-mod';
 var APPC = 'wb-app';
 var CACHE = 'wb-shell-' + VERSION;
