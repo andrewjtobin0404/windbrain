@@ -36,8 +36,10 @@
    wb-nokept. (2) The page's modules, app/<version>/m/<tag>-<hash>.js (named by their own hash, so a name never changes its content), are given from
    the wb-mod cache, and fetched once from the network into it; the page keeps only those of the versions it holds. app/now.json and the page files
    are not touched: the page fetches them itself (the pointer past the HTTP cache). VERSION 4.11: a new shell cache (the page changed).
-   v4.12 (2026-12-05): nothing changes but VERSION, so the website's page is cached afresh; app/now.json now names v4.73 and its page file. */
-var VERSION = '4.12';
+   v4.12 (2026-12-05): nothing changes but VERSION, so the website's page is cached afresh; app/now.json now names v4.73 and its page file.
+   v4.13 (2026-12-31, for the app since v5.04): a notification may carry a spot and a day, #<spot>/d<date> (a session reminder opens that spot's page for
+   that day); every other address as before. VERSION 4.13: a new shell cache (the page changed by the same one pattern). */
+var VERSION = '4.13';
 var MODC = 'wb-mod';
 var APPC = 'wb-app';
 var CACHE = 'wb-shell-' + VERSION;
@@ -118,7 +120,7 @@ self.addEventListener('pushsubscriptionchange', function (e) {
 });
 self.addEventListener('notificationclick', function (e) {
   var h = String((e.notification && e.notification.data && e.notification.data.u) || '');
-  if (!/^#(d\d{4}-\d{2}-\d{2}|mb|all|loc|loc:[a-z]+|about|perf|m\d{4}-\d{2}|s\d{4})$/.test(h)) h = '';   /* v4.4 (with the app v4.45): a spot's notification opens that spot, #loc:dor */
+  if (!/^#(d\d{4}-\d{2}-\d{2}|mb|all|loc|loc:[a-z]+|[a-z]+\/d\d{4}-\d{2}-\d{2}|about|perf|m\d{4}-\d{2}|s\d{4})$/.test(h)) h = '';   /* v4.4 (with the app v4.45): a spot's notification opens that spot, #loc:dor */
   try { e.notification.close(); } catch (x) {}
   var url = pageKey() + h;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (L) {
